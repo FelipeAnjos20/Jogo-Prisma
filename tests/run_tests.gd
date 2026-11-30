@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_normaliza_apos_passar_de_360_graus()
 	_test_normaliza_angulo_negativo()
 	_test_normalizar_angulo_direto()
+	_test_espelho_aceita_apenas_um_passo_de_giro()
 
 	# Regras geometricas do feixe
 	_test_orientacao_do_espelho_ignora_meia_volta()
@@ -122,6 +123,29 @@ func _test_normaliza_angulo_negativo() -> void:
 func _test_normalizar_angulo_direto() -> void:
 	var resultado = Geometria.normalizar_angulo(720.0 + 10.0)
 	_assert_eq("normalizar_angulo reduz multiplas voltas", resultado, 10.0)
+
+
+func _test_espelho_aceita_apenas_um_passo_de_giro() -> void:
+	var espelho := MirrorScript.new()
+	var angulos_anteriores: Array[float] = []
+	espelho.rotated.connect(func(_espelho: Node2D, angulo: float) -> void:
+		angulos_anteriores.append(angulo)
+	)
+
+	for direcao in [0, 2, -2]:
+		espelho.target_degrees = 30.0
+		_assert_eq("rejeita direcao de giro %d" % direcao, espelho.rotate_step(direcao), false)
+		_assert_eq("preserva o angulo com direcao %d" % direcao, espelho.target_degrees, 30.0)
+	_assert_eq("giro invalido nao emite sinal", angulos_anteriores.size(), 0)
+
+	espelho.target_degrees = 30.0
+	angulos_anteriores.clear()
+	_assert_eq("aceita um passo horario", espelho.rotate_step(1), true)
+	_assert_eq("gira 15 graus no sentido horario", espelho.target_degrees, 45.0)
+	_assert_eq("aceita um passo anti-horario", espelho.rotate_step(-1), true)
+	_assert_eq("gira 15 graus no sentido anti-horario", espelho.target_degrees, 30.0)
+	_assert_eq("cada giro valido emite o angulo anterior", angulos_anteriores, [30.0, 45.0])
+	espelho.free()
 
 
 # ---------------------------------------------------------------- geometria do feixe
