@@ -52,6 +52,9 @@ func half_length() -> float:
 
 
 func rotate_step(direction: int) -> bool:
+	if direction != -1 and direction != 1:
+		return false
+
 	if not can_rotate:
 		_shake = 1.0
 		return false
